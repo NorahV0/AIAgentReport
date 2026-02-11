@@ -1,0 +1,504 @@
+<!-- Chosen Palette: Calm Horizon (Warm Neutrals & Deep Slate) -->
+
+<!-- Application Structure Plan: 1. Hero & Context: A clean, typographic introduction setting the stage of the "Agentic Shift" (2025-2026). 2. Interactive Career Navigator (The Core): Instead of static text, users select their domain (Knowledge Work, Creative, Physical/Service). This updates the "Impact Dashboard" below. 3. Impact Dashboard: - Left Col (Data): A dynamic Scatter Plot (Chart.js) visualizing "Automation Ease vs. Strategic Value". Highlighting changes based on the user's selection in the Navigator. - Right Col (Insight): Dynamic text cards explaining the specific risks and opportunities for the selected group. 4. The "Human-in-the-Loop" Blueprint: An interactive HTML-based process flow. Users click steps in the workflow to understand the new value chain (AI generation -> Human Audit -> Strategic Output). 5. Strategic Action Cards: A grid of actionable advice for the target demographic (35-45yo), utilizing toggle/accordion interactions to save space and encourage exploration. Rationale: This structure breaks complex analysis into a user-centric exploration tool. Users care most about "How does this affect ME?", so the Navigator is placed prominent. -->
+
+<!-- Visualization & Content Choices: 1. Scatter Plot (Chart.js): Goal: Relationships. visualizes the correlation between automation risk and human value. Canvas-based. No SVG. 2. Risk Meter (HTML/CSS): Goal: Inform. A simple animated bar showing "Disruption Level" for the selected sector. No SVG. 3. Process Flow (HTML/CSS Grid): Goal: Organize. Shows the new workflow. Uses CSS borders and pseudo-elements for connectors. No SVG/Mermaid. 4. Trend Line (Chart.js): Goal: Change. Shows the decoupling of "Output Speed" vs "Value" over time. Canvas-based. -->
+
+<!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+
+<!DOCTYPE html>
+
+<html lang="en"> <head> <meta charset="UTF-8"> <meta name="viewport" content="width=device-width, initial-scale=1.0"> <title>The Agentic Shift: 2026 Career Landscape</title> <script src="https://cdn.tailwindcss.com"></script> <script src="https://cdn.jsdelivr.net/npm/chart.js"></script> <style> /* Custom Font & Palette Utilities */ @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;600;700&family=Lora:ital,wght@0,400;0,600;1,400&display=swap');
+body {
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        background-color: #FAFAF9; /* Stone 50 */
+        color: #44403C; /* Stone 700 */
+    }
+
+    h1, h2, h3, h4 {
+        font-family: 'Lora', serif;
+    }
+
+    /* Chart Container Strict Styling */
+    .chart-container {
+        position: relative;
+        width: 100%;
+        max-width: 600px; /* Max width constraint */
+        margin-left: auto;
+        margin-right: auto;
+        height: 350px; /* Base height */
+        max-height: 400px;
+    }
+
+    /* Interactive Elements */
+    .nav-btn {
+        transition: all 0.3s ease;
+    }
+    .nav-btn.active {
+        background-color: #44403C; /* Stone 700 */
+        color: #FAFAF9; /* Stone 50 */
+        border-color: #44403C;
+    }
+    
+    .workflow-step {
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+        cursor: pointer;
+    }
+    .workflow-step:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+    }
+    .workflow-step.active-step {
+        border-color: #0D9488; /* Teal 600 */
+        background-color: #F0FDFA; /* Teal 50 */
+    }
+
+    /* Custom Risk Bar Animation */
+    .risk-bar-fill {
+        transition: width 1s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    /* Hide scrollbar for clean horizontal scroll if needed */
+    .no-scrollbar::-webkit-scrollbar {
+        display: none;
+    }
+    .no-scrollbar {
+        -ms-overflow-style: none;
+        scrollbar-width: none;
+    }
+</style>
+
+</head> <body class="bg-stone-50 min-h-screen flex flex-col">
+<!-- Header -->
+<header class="w-full bg-white border-b border-stone-200 sticky top-0 z-50">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-4 flex justify-between items-center">
+        <div class="flex items-center gap-2">
+            <span class="text-2xl font-bold text-stone-800 tracking-tight">Agentic<span class="text-teal-600">Futures</span></span>
+        </div>
+        <nav class="hidden md:flex gap-6 text-sm font-semibold text-stone-500">
+            <a href="#navigator" class="hover:text-stone-800 transition">Navigator</a>
+            <a href="#analysis" class="hover:text-stone-800 transition">Deep Dive</a>
+            <a href="#workflow" class="hover:text-stone-800 transition">New Workflow</a>
+        </nav>
+    </div>
+</header>
+
+<!-- Main Content -->
+<main class="flex-grow">
+    
+    <!-- Hero Section -->
+    <section class="max-w-4xl mx-auto px-4 py-16 text-center">
+        <div class="inline-block px-3 py-1 mb-4 text-xs font-semibold tracking-wider text-teal-700 uppercase bg-teal-50 rounded-full">Report Analysis: 2026 Outlook</div>
+        <h1 class="text-4xl md:text-6xl font-bold text-stone-800 mb-6 leading-tight">
+            The Era of <br><span class="text-teal-600 italic">Agentic AI</span>
+        </h1>
+        <p class="text-xl text-stone-600 leading-relaxed max-w-2xl mx-auto">
+            The shift from chatbots to autonomous agents has redefined value. For the 35-45 year old professional, the question is no longer "Can AI do it?" but "Can I direct it?"
+        </p>
+    </section>
+
+    <!-- Interactive Career Navigator Section -->
+    <section id="navigator" class="bg-white py-12 border-y border-stone-100">
+        <div class="max-w-6xl mx-auto px-4">
+            
+            <div class="mb-8">
+                <h2 class="text-3xl font-bold text-stone-800 mb-2">Career Impact Navigator</h2>
+                <p class="text-stone-500">Select a domain to analyze the specific impact of Agentic AI.</p>
+            </div>
+
+            <!-- Domain Selector -->
+            <div class="flex flex-wrap gap-4 mb-8">
+                <button class="nav-btn active px-6 py-3 rounded-full border border-stone-300 font-semibold text-stone-600" onclick="updateDashboard('knowledge')">Knowledge Work (Tech/Analysis)</button>
+                <button class="nav-btn px-6 py-3 rounded-full border border-stone-300 font-semibold text-stone-600" onclick="updateDashboard('creative')">Creative Arts</button>
+                <button class="nav-btn px-6 py-3 rounded-full border border-stone-300 font-semibold text-stone-600" onclick="updateDashboard('physical')">Physical & Care Services</button>
+            </div>
+
+            <!-- Dashboard Grid -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+                
+                <!-- Left Column: Visualization -->
+                <div class="lg:col-span-7 bg-stone-50 rounded-2xl p-6 border border-stone-100">
+                    <div class="flex justify-between items-end mb-4">
+                        <h3 class="text-lg font-bold text-stone-700">Value vs. Automation Risk</h3>
+                        <span class="text-xs text-stone-400">Source: 2026 Market Analysis</span>
+                    </div>
+                    <!-- Chart Container -->
+                    <div class="chart-container">
+                        <canvas id="impactChart"></canvas>
+                    </div>
+                    <p class="mt-4 text-sm text-stone-500 italic">
+                        The chart plots professions based on how easily AI can replicate the output (X-axis) versus the market value of human context in that role (Y-axis).
+                    </p>
+                </div>
+
+                <!-- Right Column: Context & Insights -->
+                <div class="lg:col-span-5 space-y-6">
+                    
+                    <!-- Dynamic Insight Card -->
+                    <div class="bg-teal-50 rounded-xl p-6 border border-teal-100">
+                        <h4 id="insight-title" class="text-xl font-bold text-teal-900 mb-2">The "Doer" Trap</h4>
+                        <p id="insight-text" class="text-teal-800 leading-relaxed">
+                            Routine coding and basic data analysis are highly automatable. The value has shifted from *writing* code to *reviewing* it for business alignment.
+                        </p>
+                    </div>
+
+                    <!-- Risk Meter -->
+                    <div class="bg-white rounded-xl p-6 border border-stone-200 shadow-sm">
+                        <div class="flex justify-between mb-2">
+                            <span class="font-bold text-stone-700">Disruption Index</span>
+                            <span id="risk-value" class="font-bold text-orange-600">High (85/100)</span>
+                        </div>
+                        <div class="w-full bg-stone-200 rounded-full h-2.5">
+                            <div id="risk-bar" class="bg-orange-500 h-2.5 rounded-full risk-bar-fill" style="width: 85%"></div>
+                        </div>
+                        <p class="mt-3 text-sm text-stone-500">
+                            <span id="risk-context">High risk for entry-level execution roles. Low risk for domain experts with strategic oversight.</span>
+                        </p>
+                    </div>
+
+                    <!-- Key Stats (Dynamic) -->
+                    <div class="grid grid-cols-2 gap-4">
+                        <div class="bg-white p-4 rounded-xl border border-stone-200 text-center">
+                            <div id="stat-1-val" class="text-2xl font-bold text-stone-800">120x</div>
+                            <div id="stat-1-label" class="text-xs text-stone-500 uppercase tracking-wide">Output Speed</div>
+                        </div>
+                        <div class="bg-white p-4 rounded-xl border border-stone-200 text-center">
+                            <div id="stat-2-val" class="text-2xl font-bold text-stone-800">Review</div>
+                            <div id="stat-2-label" class="text-xs text-stone-500 uppercase tracking-wide">Primary Skill</div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Deep Dive Analysis Section -->
+    <section id="analysis" class="py-16 bg-stone-50">
+        <div class="max-w-4xl mx-auto px-4">
+            <h2 class="text-3xl font-bold text-stone-800 mb-6 text-center">Market Dynamics: The "Content" Crash</h2>
+            <p class="text-center text-stone-600 mb-10 max-w-2xl mx-auto">
+                Why are "creative" jobs suffering while "manual" jobs thrive? It comes down to supply shocks and the premium on human connection.
+            </p>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
+                <div class="space-y-6">
+                    <div class="p-6 bg-white rounded-xl shadow-sm border-l-4 border-orange-400">
+                        <h4 class="font-bold text-lg mb-2">The Creative Paradox</h4>
+                        <p class="text-stone-600 text-sm">
+                            AI has driven the marginal cost of text, image, and basic melody production to near zero. Without "extreme" celebrity or conceptual depth, pure creative output is no longer a viable career moat.
+                        </p>
+                    </div>
+                    <div class="p-6 bg-white rounded-xl shadow-sm border-l-4 border-teal-400">
+                        <h4 class="font-bold text-lg mb-2">The Physical Safe Haven</h4>
+                        <p class="text-stone-600 text-sm">
+                            Jobs like massage therapy, nursing, and complex repair require physical dexterity and human empathy—two frontiers AI cannot yet breach cost-effectively.
+                        </p>
+                    </div>
+                </div>
+                
+                <!-- Trend Chart -->
+                <div class="bg-white p-6 rounded-2xl shadow-sm">
+                    <h4 class="text-center font-semibold text-stone-700 mb-4">Relative Market Value (2024-2027)</h4>
+                    <div class="chart-container" style="height: 250px;">
+                        <canvas id="trendChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Workflow Blueprint Section -->
+    <section id="workflow" class="py-16 bg-white border-t border-stone-100">
+        <div class="max-w-6xl mx-auto px-4">
+            <div class="text-center mb-12">
+                <h2 class="text-3xl font-bold text-stone-800 mb-4">The New Professional Workflow</h2>
+                <p class="text-stone-500 max-w-2xl mx-auto">
+                    For the 35-45 year old professional, the job is no longer to build from scratch. It is to orchestrate. Click a step to understand your new role.
+                </p>
+            </div>
+
+            <!-- HTML Diagram -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 relative">
+                <!-- Connecting Line (Desktop) -->
+                <div class="hidden md:block absolute top-1/2 left-0 w-full h-1 bg-stone-200 -z-10 -translate-y-1/2"></div>
+
+                <!-- Step 1 -->
+                <div class="workflow-step active-step bg-white border-2 border-stone-200 rounded-xl p-6 text-center z-10" onclick="updateWorkflow(1)">
+                    <div class="w-12 h-12 bg-stone-100 rounded-full flex items-center justify-center mx-auto mb-4 text-2xl">🤖</div>
+                    <h4 class="font-bold text-stone-800">1. AI Agent Input</h4>
+                    <p class="text-xs text-stone-500 mt-2">Crawling, Raw Data, Initial Drafts</p>
+                </div>
+
+                <!-- Step 2 -->
+                <div class="workflow-step bg-white border-2 border-stone-200 rounded-xl p-6 text-center z-10" onclick="updateWorkflow(2)">
+                    <div class="w-12 h-12 bg-teal-100 rounded-full flex items-center justify-center mx-auto mb-4 text-2xl text-teal-700">🧠</div>
+                    <h4 class="font-bold text-stone-800">2. Expert Audit</h4>
+                    <p class="text-xs text-stone-500 mt-2">Context, Logic Check, Strategy</p>
+                </div>
+
+                <!-- Step 3 -->
+                <div class="workflow-step bg-white border-2 border-stone-200 rounded-xl p-6 text-center z-10" onclick="updateWorkflow(3)">
+                    <div class="w-12 h-12 bg-stone-100 rounded-full flex items-center justify-center mx-auto mb-4 text-2xl">💎</div>
+                    <h4 class="font-bold text-stone-800">3. Final Output</h4>
+                    <p class="text-xs text-stone-500 mt-2">Decision, Product, Solution</p>
+                </div>
+            </div>
+
+            <!-- Dynamic Description Box -->
+            <div class="mt-8 bg-stone-50 rounded-xl p-8 text-center max-w-3xl mx-auto border border-stone-200">
+                <h4 id="wf-title" class="text-xl font-bold text-stone-800 mb-2">Step 1: The Heavy Lifting</h4>
+                <p id="wf-desc" class="text-stone-600">
+                    Agentic AI handles the "Blank Page" problem. It crawls data sources, writes the boilerplate code, or generates the initial report structure. Your role here is merely <strong>Prompt Engineering</strong> and <strong>Resource Allocation</strong>.
+                </p>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- Conclusion / Action Plan -->
+    <section class="bg-stone-800 text-stone-200 py-16">
+        <div class="max-w-4xl mx-auto px-4 text-center">
+            <h2 class="text-3xl font-bold text-white mb-6">The Pivot for Mid-Career Pros</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 text-left">
+                <div class="bg-stone-700 p-6 rounded-lg">
+                    <h4 class="font-bold text-white mb-2 text-lg">Don't compete on Speed.</h4>
+                    <p class="text-stone-300 text-sm">AI will always be faster at syntax and summary. Compete on "Why" and "What If".</p>
+                </div>
+                <div class="bg-stone-700 p-6 rounded-lg">
+                    <h4 class="font-bold text-white mb-2 text-lg">Leverage "Business Physics".</h4>
+                    <p class="text-stone-300 text-sm">Your 15 years of experience knowing how the company actually works is the context AI lacks.</p>
+                </div>
+                <div class="bg-stone-700 p-6 rounded-lg">
+                    <h4 class="font-bold text-white mb-2 text-lg">Audit, Don't Write.</h4>
+                    <p class="text-stone-300 text-sm">Shift your mindset from "Coder" to "Lead Architect". From "Analyst" to "Strategic Advisor".</p>
+                </div>
+                <div class="bg-stone-700 p-6 rounded-lg">
+                    <h4 class="font-bold text-white mb-2 text-lg">Invest in Connection.</h4>
+                    <p class="text-stone-300 text-sm">Roles requiring human trust and physical presence (care, negotiation) are the ultimate safe harbor.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+</main>
+
+<!-- Footer -->
+<footer class="bg-stone-900 py-8 text-center text-stone-500 text-sm">
+    <p>&copy; 2026 Future of Work Analysis. Based on "Agentic AI" Report.</p>
+</footer>
+
+<!-- JavaScript Logic -->
+<script>
+    // --- DATA STORAGE ---
+    // Data for the Scatter Plot (Impact Chart)
+    // x: Automation Risk (0-100), y: Strategic Value (0-100), r: Volume of Jobs
+    const careerData = {
+        knowledge: [
+            { x: 85, y: 20, r: 15, label: 'Jr Coder' },
+            { x: 90, y: 30, r: 12, label: 'Data Entry' },
+            { x: 40, y: 90, r: 10, label: 'Sr Strategist' },
+            { x: 50, y: 85, r: 8, label: 'Domain Expert' }
+        ],
+        creative: [
+            { x: 95, y: 10, r: 20, label: 'Copywriter' },
+            { x: 90, y: 15, r: 18, label: 'Illustrator' },
+            { x: 20, y: 95, r: 5, label: 'Top 1% Artist' }
+        ],
+        physical: [
+            { x: 10, y: 85, r: 15, label: 'Elder Care' },
+            { x: 15, y: 80, r: 12, label: 'Plumber' },
+            { x: 5, y: 90, r: 10, label: 'Chef' }
+        ]
+    };
+
+    const insights = {
+        knowledge: {
+            title: 'The "Doer" Trap',
+            text: 'Routine coding and basic data analysis are highly automatable. The value has shifted from *writing* code to *reviewing* it for business alignment. Junior roles are evaporating, but senior roles requiring deep domain context are becoming more valuable.',
+            risk: 'High (85/100)',
+            riskVal: 85,
+            riskCtx: 'High risk for entry-level execution. "Reviewers" are safe.',
+            stat1: '120x', label1: 'Processing Speed',
+            stat2: 'Review', label2: 'Primary Skill'
+        },
+        creative: {
+            title: 'The Content Supply Shock',
+            text: 'Generative AI has flooded the market with "good enough" content. Unless you are in the top 1% of distinctive voices, the market value of pure creation has plummeted. The "Artist" role is now a hobby, not a safe career investment.',
+            risk: 'Critical (95/100)',
+            riskVal: 95,
+            riskCtx: 'Extreme risk due to ease of duplication.',
+            stat1: 'Near $0', label1: 'Marginal Cost',
+            stat2: 'Brand', label2: 'Only Moat'
+        },
+        physical: {
+            title: 'The Human Premium',
+            text: 'Robots cannot yet replicate the dexterity of a plumber or the empathy of a nurse. These roles are insulated from the AI storm because humans prefer human interaction for care and physical services.',
+            risk: 'Low (15/100)',
+            riskVal: 15,
+            riskCtx: 'Very low risk. High demand for human touch.',
+            stat1: 'High', label1: 'Stability',
+            stat2: 'Empathy', label2: 'Primary Asset'
+        }
+    };
+
+    const workflowSteps = {
+        1: {
+            title: 'Step 1: The Heavy Lifting (AI)',
+            text: 'Agentic AI handles the "Blank Page" problem. It crawls data sources, writes the boilerplate code, or generates the initial report structure. Your role here is merely **Prompt Engineering** and **Resource Allocation**.'
+        },
+        2: {
+            title: 'Step 2: The Expert Audit (YOU)',
+            text: 'This is the new "Work". You must use your 15+ years of experience to review the AI output. Check for logic gaps, hallucinated facts, and alignment with company goals. **If you cannot audit the code/logic, you are obsolete.**'
+        },
+        3: {
+            title: 'Step 3: The Final Decision (Human)',
+            text: 'AI provides options; Humans provide liability and decision. The final "Stamp of Approval" requires a human who understands the real-world consequences of the data.'
+        }
+    };
+
+    // --- CHART INITIALIZATION ---
+    
+    // 1. Scatter Chart (Impact)
+    const ctxImpact = document.getElementById('impactChart').getContext('2d');
+    const impactChart = new Chart(ctxImpact, {
+        type: 'bubble',
+        data: {
+            datasets: [{
+                label: 'Professions',
+                data: careerData.knowledge, // Initial data
+                backgroundColor: 'rgba(13, 148, 136, 0.6)', // Teal
+                borderColor: 'rgba(13, 148, 136, 1)',
+                borderWidth: 1
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: { display: false },
+                tooltip: {
+                    callbacks: {
+                        label: function(context) {
+                            return context.raw.label + ': Risk ' + context.raw.x + ', Value ' + context.raw.y;
+                        }
+                    }
+                }
+            },
+            scales: {
+                x: {
+                    title: { display: true, text: 'Ease of Automation (0-100)' },
+                    min: 0, max: 100
+                },
+                y: {
+                    title: { display: true, text: 'Strategic/Human Value (0-100)' },
+                    min: 0, max: 100
+                }
+            }
+        }
+    });
+
+    // 2. Trend Chart (Line)
+    const ctxTrend = document.getElementById('trendChart').getContext('2d');
+    new Chart(ctxTrend, {
+        type: 'line',
+        data: {
+            labels: ['2024', '2025', '2026', '2027 (Proj)'],
+            datasets: [
+                {
+                    label: 'Physical/Care Services',
+                    data: [80, 82, 85, 88],
+                    borderColor: '#0D9488', // Teal
+                    tension: 0.4
+                },
+                {
+                    label: 'Routine Knowledge Work',
+                    data: [70, 60, 45, 30],
+                    borderColor: '#EA580C', // Orange
+                    tension: 0.4
+                },
+                {
+                    label: 'Avg Creative Output',
+                    data: [65, 50, 25, 15],
+                    borderColor: '#78716C', // Stone
+                    borderDash: [5, 5],
+                    tension: 0.4
+                }
+            ]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: { position: 'bottom' }
+            },
+            scales: {
+                y: { display: false } // Hide y-axis numbers for cleaner look
+            }
+        }
+    });
+
+    // --- INTERACTION LOGIC ---
+
+    function updateDashboard(sector) {
+        // 1. Update Buttons
+        document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.remove('active'));
+        event.target.classList.add('active');
+
+        // 2. Update Text Content
+        const data = insights[sector];
+        document.getElementById('insight-title').innerText = data.title;
+        document.getElementById('insight-text').innerText = data.text;
+        document.getElementById('risk-value').innerText = data.risk;
+        document.getElementById('risk-context').innerText = data.riskCtx;
+        document.getElementById('stat-1-val').innerText = data.stat1;
+        document.getElementById('stat-1-label').innerText = data.label1;
+        document.getElementById('stat-2-val').innerText = data.stat2;
+        document.getElementById('stat-2-label').innerText = data.label2;
+
+        // 3. Animate Bar
+        const bar = document.getElementById('risk-bar');
+        bar.style.width = '0%'; // Reset
+        setTimeout(() => {
+            bar.style.width = data.riskVal + '%';
+            // Color Logic
+            if(data.riskVal > 80) bar.className = 'h-2.5 rounded-full risk-bar-fill bg-orange-500';
+            else if(data.riskVal < 30) bar.className = 'h-2.5 rounded-full risk-bar-fill bg-teal-500';
+            else bar.className = 'h-2.5 rounded-full risk-bar-fill bg-yellow-500';
+        }, 100);
+
+        // 4. Update Chart Data
+        impactChart.data.datasets[0].data = careerData[sector];
+        impactChart.update();
+    }
+
+    function updateWorkflow(step) {
+        // 1. Update Styles
+        document.querySelectorAll('.workflow-step').forEach(el => el.classList.remove('active-step', 'border-teal-500', 'bg-teal-50'));
+        const activeEl = document.querySelectorAll('.workflow-step')[step - 1];
+        activeEl.classList.add('active-step');
+
+        // 2. Update Text
+        const data = workflowSteps[step];
+        const titleEl = document.getElementById('wf-title');
+        const descEl = document.getElementById('wf-desc');
+        
+        // Simple fade effect
+        titleEl.style.opacity = 0;
+        descEl.style.opacity = 0;
+        
+        setTimeout(() => {
+            titleEl.innerText = data.title;
+            descEl.innerHTML = data.text; // Use innerHTML for bold formatting
+            titleEl.style.opacity = 1;
+            descEl.style.opacity = 1;
+        }, 200);
+    }
+
+    // Initialize with Knowledge work active
+    document.addEventListener('DOMContentLoaded', () => {
+         // Logic handled by default HTML state, chart loaded above
+    });
+
+</script>
+</body> </html>
